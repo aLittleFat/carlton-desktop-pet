@@ -251,9 +251,6 @@ namespace CarltonDesktopPet
             // --- C. Sleek clean A-line ghost-sheet body with seamless front ear (exact official silhouette!) ---
             double halfSkirt = 43.0 + spinFactor * 10.0 + (s.State == PetBehaviorState.Sleep ? 4.5 : 0.0);
             double headHalfW = 24.5;
-            double snoutBulge = (Math.Abs(sinY) > 0.42 && c > -0.30)
-                ? (Math.Sign(sinY) * Math.Pow((Math.Abs(sinY) - 0.35) / 0.65, 1.15) * 7.5)
-                : 0.0;
 
             double waveAmp = 2.0 + spinFactor * 3.2 + (s.State == PetBehaviorState.Dragged ? 2.5 : 0.0);
             double w1 = Math.Sin(s.Time * (4.2 + spinFactor * 11.0)) * waveAmp;
@@ -272,9 +269,6 @@ namespace CarltonDesktopPet
             sheetGrad.GradientStops.Add(new GradientStop(midCol, 0.80));
             sheetGrad.GradientStops.Add(new GradientStop(shCol, 1.0));
 
-            double leftSnout = snoutBulge < 0 ? snoutBulge : 0.0;
-            double rightSnout = snoutBulge > 0 ? snoutBulge : 0.0;
-
             Point hemL = new Point(cx - halfSkirt + dragLag, hemY - 2.5 + w1 * 0.45);
             Point hemML = new Point(cx - halfSkirt * 0.45 + dragLag * 0.65, hemY + 4.2 + w2 * 0.35);
             Point hemMid = new Point(cx + dragLag * 0.4, hemY + 3.2 - w1 * 0.3);
@@ -289,39 +283,35 @@ namespace CarltonDesktopPet
 
                 if (!leftEarBehind)
                 {
-                    // Seamless left A-line rising smoothly into left pointy ear tip!
-                    Point lShoulder = new Point(cx - headHalfW - 2.0 + leftSnout * 0.6, crownY + 14.0);
+                    Point lShoulder = new Point(cx - headHalfW - 2.0, crownY + 14.0);
                     Point lEarTip = new Point(leftEarX - 3.5, crownY - earH);
                     Point lEarInner = new Point(leftEarX + 11.0, crownY + 1.5);
-                    Point rDomeSide = new Point(cx + headHalfW + 1.5 + rightSnout * 0.6, crownY + 15.0);
+                    Point rDomeSide = new Point(cx + headHalfW + 1.5, crownY + 15.0);
 
                     ctx.QuadraticBezierTo(
-                        new Point(cx - halfSkirt * 0.72 + dragLag * 0.4 + leftSnout * 0.5, (hemY + crownY) * 0.52),
+                        new Point(cx - halfSkirt * 0.72 + dragLag * 0.4, (hemY + crownY) * 0.52),
                         lShoulder, true, true);
                     ctx.QuadraticBezierTo(new Point(leftEarX - 5.5, crownY - earH * 0.32), lEarTip, true, true);
                     ctx.QuadraticBezierTo(new Point(leftEarX + 4.5, crownY - earH * 0.50), lEarInner, true, true);
 
-                    // Clean plump convex dome arch from left ear inner base around to right cheek!
                     ctx.BezierTo(
                         new Point(cx + 4.0, crownY - 2.0),
                         new Point(cx + headHalfW - 1.0, crownY + 3.0),
                         rDomeSide, true, true);
 
-                    // Clean sleek A-line right slope flowing down to hemR
                     ctx.QuadraticBezierTo(
-                        new Point(cx + halfSkirt * 0.74 + dragLag * 0.4 + rightSnout * 0.5, (hemY + crownY) * 0.52),
+                        new Point(cx + halfSkirt * 0.74 + dragLag * 0.4, (hemY + crownY) * 0.52),
                         hemR, true, true);
                 }
                 else
                 {
-                    // Mirrored for turning right: right ear seamless, left dome arc clean
-                    Point lDomeSide = new Point(cx - headHalfW - 1.5 + leftSnout * 0.6, crownY + 15.0);
+                    Point lDomeSide = new Point(cx - headHalfW - 1.5, crownY + 15.0);
                     Point rEarInner = new Point(rightEarX - 11.0, crownY + 1.5);
                     Point rEarTip = new Point(rightEarX + 3.5, crownY - earH);
-                    Point rShoulder = new Point(cx + headHalfW + 2.0 + rightSnout * 0.6, crownY + 14.0);
+                    Point rShoulder = new Point(cx + headHalfW + 2.0, crownY + 14.0);
 
                     ctx.QuadraticBezierTo(
-                        new Point(cx - halfSkirt * 0.74 + dragLag * 0.4 + leftSnout * 0.5, (hemY + crownY) * 0.52),
+                        new Point(cx - halfSkirt * 0.74 + dragLag * 0.4, (hemY + crownY) * 0.52),
                         lDomeSide, true, true);
                     ctx.BezierTo(
                         new Point(cx - headHalfW + 1.0, crownY + 3.0),
@@ -330,7 +320,7 @@ namespace CarltonDesktopPet
                     ctx.QuadraticBezierTo(new Point(rightEarX - 4.5, crownY - earH * 0.50), rEarTip, true, true);
                     ctx.QuadraticBezierTo(new Point(rightEarX + 5.5, crownY - earH * 0.32), rShoulder, true, true);
                     ctx.QuadraticBezierTo(
-                        new Point(cx + halfSkirt * 0.72 + dragLag * 0.4 + rightSnout * 0.5, (hemY + crownY) * 0.52),
+                        new Point(cx + halfSkirt * 0.72 + dragLag * 0.4, (hemY + crownY) * 0.52),
                         hemR, true, true);
                 }
 
@@ -350,16 +340,20 @@ namespace CarltonDesktopPet
             DrawOfficialClothShadingAndSeams(dc, cx, crownY, hemY, halfSkirt, leftEarX, rightEarX, earH, dragLag, c, sinY, a, clothFlutter, stitchPen, leftEarBehind, seamDir);
             dc.Pop();
 
-            // Soft, subtle uniform edge separates the round dome cleanly from the gently shaded back ear
-            // (no harsh black headband stripe across the top of the head!)
-
-            // --- E. Official cute minimalist face (pill eyes + snug puppy nose + ω smile) ---
-            if (c > -0.12)
+            // --- E. True 3D protruding puppy snout mound under the white sheet (for 3/4 & side profiles!) ---
+            // As Carlton rotates toward +-90 deg, the snout (radius ~33px) pushes cleanly PAST the head contour
+            // (radius ~24.5px) with a plump white cloth bump and soft curved under-snout shadow!
+            double sideAmount = Math.Abs(sinY);
+            double faceY = crownY + 21.5;
+            if (sideAmount > 0.28 && c > -0.35)
             {
-                double faceShiftX = sinY * 21.0;
-                double faceScaleX = 0.38 + 0.62 * Math.Max(0.0, c);
-                double faceAlpha = c >= 0.08 ? 1.0 : Math.Max(0.0, (c + 0.12) / 0.20);
-                DrawFace(dc, cx + faceShiftX, crownY + 21.5, faceScaleX, faceAlpha, sinY, c, s, a, facePen);
+                Draw3DProtrudingSnoutMound(dc, cx, faceY, s.Yaw, sinY, c, hiCol, midCol, shCol, softEdgePen);
+            }
+
+            // --- F. True 3D parallax face (eyes on head radius 23, nose protruding on snout radius 32.5!) ---
+            if (c > -0.32)
+            {
+                DrawFace3D(dc, cx, faceY, s.Yaw, sinY, c, s, a, facePen);
             }
         }
 
@@ -537,112 +531,242 @@ namespace CarltonDesktopPet
             }
         }
 
-        private void DrawFace(DrawingContext dc, double fx, double fy, double scaleX, double alpha, double sinY, double c, RenderSnapshot s, PetAppearance a, Pen outline)
+        private void Draw3DProtrudingSnoutMound(DrawingContext dc, double cx, double faceY, double yaw, double sinY, double c, Color hiCol, Color midCol, Color shCol, Pen softEdgePen)
         {
-            if (alpha < 0.99) dc.PushOpacity(alpha);
-            dc.PushTransform(new ScaleTransform(scaleX, 1.0, fx, fy));
+            // Smooth fade-in as Carlton turns past ~18 deg toward side profile, peaking at +-90 deg
+            double sideStrength = Math.Min(1.0, (Math.Abs(sinY) - 0.28) / 0.52);
+            if (c < -0.10) sideStrength *= Math.Max(0.0, (c + 0.35) / 0.25);
+            if (sideStrength <= 0.02) return;
 
-            double eyeSep = 12.0;
+            double dir = Math.Sign(sinY);
+            // Snout protrudes cleanly outward to radius ~34px (past the 24.5px cheek contour!)
+            double tipX = cx + sinY * 34.5;
+            double baseX = cx + dir * 19.5;
+            double snoutY = faceY + 2.8;
+
+            // 1. Plump protruding white cloth muzzle bump blending seamlessly from the cheek
+            var moundGrad = new LinearGradientBrush(hiCol, midCol, 90.0);
+            var mound = new StreamGeometry();
+            using (var ctx = mound.Open())
+            {
+                Point pTop = new Point(baseX, snoutY - 8.5);
+                Point pTip = new Point(tipX, snoutY - 0.5);
+                Point pChin = new Point(baseX + dir * 2.5, snoutY + 11.5);
+
+                ctx.BeginFigure(pTop, true, true);
+                ctx.BezierTo(
+                    new Point(baseX + dir * 7.5 * sideStrength, snoutY - 7.0),
+                    new Point(tipX + dir * 1.8 * sideStrength, snoutY - 4.8),
+                    pTip, true, true);
+                ctx.BezierTo(
+                    new Point(tipX + dir * 1.2 * sideStrength, snoutY + 5.8),
+                    new Point(baseX + dir * 9.5 * sideStrength, snoutY + 10.5),
+                    pChin, true, true);
+                ctx.LineTo(pTop, true, true);
+            }
+            mound.Freeze();
+            dc.DrawGeometry(moundGrad, null, mound);
+
+            // 2. Soft volumetric under-snout cloth shadow curving underneath the protruding muzzle (just like Image 2 top-right!)
+            var underShadow = new StreamGeometry();
+            using (var ctx = underShadow.Open())
+            {
+                ctx.BeginFigure(new Point(tipX - dir * 1.0, snoutY + 2.5), true, true);
+                ctx.QuadraticBezierTo(
+                    new Point((tipX + baseX) * 0.5 + dir * 2.0, snoutY + 9.5),
+                    new Point(baseX + dir * 2.0, snoutY + 12.2), true, true);
+                ctx.QuadraticBezierTo(
+                    new Point((tipX + baseX) * 0.5, snoutY + 5.5),
+                    new Point(tipX - dir * 1.0, snoutY + 2.5), true, true);
+            }
+            underShadow.Freeze();
+            dc.DrawGeometry(new SolidColorBrush(Color.FromArgb((byte)(135 * sideStrength), shCol.R, shCol.G, shCol.B)), null, underShadow);
+
+            // 3. Delicate outer cloth edge ONLY on the protruding snout silhouette (not on the inner seam!)
+            var outerArc = new StreamGeometry();
+            using (var ctx = outerArc.Open())
+            {
+                Point pTop = new Point(cx + dir * 24.5, snoutY - 7.2);
+                Point pTip = new Point(tipX, snoutY - 0.5);
+                Point pBot = new Point(cx + dir * 25.0, snoutY + 9.2);
+                ctx.BeginFigure(pTop, false, false);
+                ctx.BezierTo(
+                    new Point(cx + dir * (24.5 + 4.5 * sideStrength), snoutY - 6.2),
+                    new Point(tipX + dir * 1.8 * sideStrength, snoutY - 4.8),
+                    pTip, true, true);
+                ctx.BezierTo(
+                    new Point(tipX + dir * 1.2 * sideStrength, snoutY + 5.5),
+                    new Point(cx + dir * (25.0 + 4.5 * sideStrength), snoutY + 8.5),
+                    pBot, true, true);
+            }
+            outerArc.Freeze();
+            dc.DrawGeometry(null, softEdgePen, outerArc);
+        }
+
+        private void DrawFace3D(DrawingContext dc, double cx, double fy, double yaw, double sinY, double c, RenderSnapshot s, PetAppearance a, Pen outline)
+        {
+            // True 3D cylindrical projection:
+            // - Left/Right eyes sit on head sphere at radius 23.0, azimuth +-0.47 rad
+            // - Nose protrudes FARTHER OUT on snout radius 33.2, azimuth 0 rad -> true 3D parallax!
+            const double eyeRadius = 23.0;
+            const double eyeAzimuth = 0.47;
+            const double snoutRadius = 33.2;
+            const double mouthRadius = 28.5;
+
+            double lAngle = yaw - eyeAzimuth;
+            double rAngle = yaw + eyeAzimuth;
+            double lVis = Math.Cos(lAngle);
+            double rVis = Math.Cos(rAngle);
+            double lEyeX = cx + Math.Sin(lAngle) * eyeRadius;
+            double rEyeX = cx + Math.Sin(rAngle) * eyeRadius;
             double eyeY = fy - 2.0;
+
+            double noseX = cx + sinY * snoutRadius;
+            double noseY = fy + 1.6;
+            double mouthX = cx + sinY * mouthRadius;
+            double mouthY = fy + 5.4;
+
+            // Smooth alpha for front features near profile (mouth tucks cleanly away at pure 90-deg side profile)
+            double noseAlpha = c >= -0.02 ? 1.0 : Math.Max(0.0, (c + 0.30) / 0.28);
+            double mouthAlpha = c >= 0.30 ? 1.0 : Math.Max(0.0, (c - 0.12) / 0.18);
+            double mouthScaleX = 0.35 + 0.65 * Math.Max(0.0, c);
             var eyeBrush = new SolidColorBrush(a.EyeColor);
 
-            // Subtle blush when greeting or spinning happily
+            // Subtle blush on visible cheeks
             if (s.BlushIntensity > 0.05 || s.State == PetBehaviorState.Greet)
             {
                 double ba = Math.Max(s.BlushIntensity, s.State == PetBehaviorState.Greet ? 0.85 : 0.0);
                 Color bc = Color.FromArgb((byte)(a.CheekColor.A * ba), a.CheekColor.R, a.CheekColor.G, a.CheekColor.B);
                 var blushBrush = new RadialGradientBrush(bc, Color.FromArgb(0, bc.R, bc.G, bc.B));
-                dc.DrawEllipse(blushBrush, null, new Point(fx - 17.5, fy + 4.5), 7.0, 4.2);
-                dc.DrawEllipse(blushBrush, null, new Point(fx + 17.5, fy + 4.5), 7.0, 4.2);
+                if (lVis > 0.15) dc.DrawEllipse(blushBrush, null, new Point(lEyeX - 4.0 * lVis, fy + 4.5), 6.0 * lVis, 3.8);
+                if (rVis > 0.15) dc.DrawEllipse(blushBrush, null, new Point(rEyeX + 4.0 * rVis, fy + 4.5), 6.0 * rVis, 3.8);
             }
 
-            if (s.State == PetBehaviorState.Sleep)
+            // 1. Draw each eye independently at its true 3D projected X & foreshortening!
+            Action<double, double, int> drawOneEye = (ex, vis, side) =>
             {
-                // Peaceful sleeping closed eyes
-                Pen sleepPen = MakePen(a.EyeColor, 2.0);
-                DrawCurvedEye(dc, fx - eyeSep, eyeY + 1.0, false, sleepPen);
-                DrawCurvedEye(dc, fx + eyeSep, eyeY + 1.0, false, sleepPen);
-                dc.DrawEllipse(eyeBrush, null, new Point(fx, fy + 5.0), 1.8, 1.4);
-            }
-            else if (s.State == PetBehaviorState.Dizzy)
-            {
-                // Rotating spiral @_@ eyes after turbo spin
-                Pen spiralPen = MakePen(a.EyeColor, 1.75);
-                DrawSpiralEye(dc, fx - eyeSep, eyeY, s.Time * 6.5, spiralPen);
-                DrawSpiralEye(dc, fx + eyeSep, eyeY, -s.Time * 6.5, spiralPen);
-                DrawWavyMouth(dc, fx, fy + 6.5, MakePen(a.EyeColor, 1.7));
-            }
-            else if (s.State == PetBehaviorState.Dragged)
-            {
-                // Iconic pitiful crying Carlton from Image 2!
-                DrawTearyPoutFace(dc, fx, fy, eyeSep, s.Time, a, eyeBrush);
-            }
-            else if (s.State == PetBehaviorState.Spin || s.State == PetBehaviorState.OrbitDance || s.State == PetBehaviorState.RecallDash)
-            {
-                Pen spinEyePen = MakePen(a.EyeColor, 2.15);
-                if (s.SpinCombo >= 2 || Math.Abs(s.SpinVelocity) > 13.0 || s.State == PetBehaviorState.RecallDash)
+                if (vis <= 0.10) return;
+                double eAlpha = vis >= 0.30 ? 1.0 : (vis - 0.10) / 0.20;
+                double eScaleX = 0.45 + 0.55 * vis;
+                if (eAlpha < 0.99) dc.PushOpacity(eAlpha);
+                dc.PushTransform(new ScaleTransform(eScaleX, 1.0, ex, eyeY));
+
+                if (s.State == PetBehaviorState.Sleep)
                 {
-                    // Iconic Bilibili >_< squeezed-shut V-eyes + tiny squiggly mouth!
-                    DrawChevronEye(dc, fx - eyeSep, eyeY, 1, spinEyePen);
-                    DrawChevronEye(dc, fx + eyeSep, eyeY, -1, spinEyePen);
-                    DrawWavyMouth(dc, fx, fy + 5.5, MakePen(a.EyeColor, 1.65));
+                    DrawCurvedEye(dc, ex, eyeY + 1.0, false, MakePen(a.EyeColor, 2.0));
                 }
-                else
+                else if (s.State == PetBehaviorState.Dizzy)
                 {
-                    // Calm adorable • ω • battle orbit face!
-                    DrawDotEye(dc, fx - eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
-                    DrawDotEye(dc, fx + eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
-                    DrawPuppyNose(dc, fx, fy + 1.4, eyeBrush, a.SheetShadow);
-                    DrawCuteOmegaSmile(dc, fx, fy + 5.2, MakePen(a.EyeColor, 1.85));
+                    DrawSpiralEye(dc, ex, eyeY, side < 0 ? s.Time * 6.5 : -s.Time * 6.5, MakePen(a.EyeColor, 1.75));
                 }
-            }
-            else if (s.State == PetBehaviorState.Greet)
-            {
-                Pen happyPen = MakePen(a.EyeColor, 2.1);
-                DrawCurvedEye(dc, fx - eyeSep, eyeY, true, happyPen);
-                DrawCurvedEye(dc, fx + eyeSep, eyeY, true, happyPen);
-                DrawMiniSmile(dc, fx, fy + 4.5, MakePen(a.EyeColor, 1.75));
-            }
-            else
-            {
-                // Idle / Walk / Stacked — respects mood & profile snout!
-                if (s.BlinkAmount > 0.55)
+                else if (s.State == PetBehaviorState.Dragged || (s.State != PetBehaviorState.Spin && s.State != PetBehaviorState.OrbitDance && s.State != PetBehaviorState.RecallDash && s.State != PetBehaviorState.Greet && s.BlinkAmount <= 0.55 && a.BaseMood == DefaultMood.Teary))
                 {
-                    Pen blinkPen = MakePen(a.EyeColor, 1.9);
-                    DrawCurvedEye(dc, fx - eyeSep, eyeY + 0.5, false, blinkPen);
-                    DrawCurvedEye(dc, fx + eyeSep, eyeY + 0.5, false, blinkPen);
-                    dc.DrawEllipse(eyeBrush, null, new Point(fx, fy + 4.0), 1.9, 1.4);
+                    Pen p = MakePen(a.EyeColor, 1.9);
+                    if (side < 0) dc.DrawLine(p, new Point(ex - 4.0, eyeY + 2.0), new Point(ex + 3.5, eyeY - 1.8));
+                    else dc.DrawLine(p, new Point(ex - 3.5, eyeY - 1.8), new Point(ex + 4.0, eyeY + 2.0));
+                    double pulse = 1.0 + Math.Sin(s.Time * 9.0 + side) * 0.14;
+                    DrawShinyTear(dc, ex + side * 1.5, eyeY + 3.5, 4.6 * pulse, a.OutlineColor);
                 }
-                else if (a.BaseMood == DefaultMood.Teary)
+                else if (s.State == PetBehaviorState.Spin || s.State == PetBehaviorState.OrbitDance || s.State == PetBehaviorState.RecallDash)
                 {
-                    DrawTearyPoutFace(dc, fx, fy, eyeSep, s.Time, a, eyeBrush);
+                    if (s.SpinCombo >= 2 || Math.Abs(s.SpinVelocity) > 13.0 || s.State == PetBehaviorState.RecallDash)
+                        DrawChevronEye(dc, ex, eyeY, side < 0 ? 1 : -1, MakePen(a.EyeColor, 2.15));
+                    else
+                        DrawDotEye(dc, ex, eyeY, s.LookX, s.LookY, eyeBrush);
+                }
+                else if (s.State == PetBehaviorState.Greet)
+                {
+                    DrawCurvedEye(dc, ex, eyeY, true, MakePen(a.EyeColor, 2.1));
+                }
+                else if (s.BlinkAmount > 0.55)
+                {
+                    DrawCurvedEye(dc, ex, eyeY + 0.5, false, MakePen(a.EyeColor, 1.9));
                 }
                 else if (a.BaseMood == DefaultMood.Deadpan)
                 {
-                    // Image 2 top-right: calm half-lidded cool puppy gaze!
-                    DrawHalfLiddedEye(dc, fx - eyeSep, eyeY, s.LookX, a);
-                    DrawHalfLiddedEye(dc, fx + eyeSep, eyeY, s.LookX, a);
-                    dc.DrawEllipse(eyeBrush, null, new Point(fx + sinY * 2.5, fy + 4.2), 2.3, 1.7);
+                    DrawHalfLiddedEye(dc, ex, eyeY, s.LookX, a);
                 }
                 else
                 {
-                    // Classic official face: pure charcoal vertical pill eyes + snug rounded puppy nose + crisp ω smile!
-                    DrawDotEye(dc, fx - eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
-                    DrawDotEye(dc, fx + eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
-                    if (a.IsWolfVariant)
-                    {
-                        DrawDotEye(dc, fx, eyeY - 10.5, s.LookX, s.LookY, eyeBrush);
-                    }
-                    DrawPuppyNose(dc, fx, fy + 1.4, eyeBrush, a.SheetShadow);
-                    if (c > 0.35)
-                    {
-                        DrawCuteOmegaSmile(dc, fx, fy + 5.2, MakePen(a.EyeColor, 1.9));
-                    }
+                    DrawDotEye(dc, ex, eyeY, s.LookX, s.LookY, eyeBrush);
                 }
+
+                dc.Pop();
+                if (eAlpha < 0.99) dc.Pop();
+            };
+
+            drawOneEye(lEyeX, lVis, -1);
+            drawOneEye(rEyeX, rVis, 1);
+
+            if (a.IsWolfVariant && c > 0.15 && s.State != PetBehaviorState.Sleep && s.State != PetBehaviorState.Spin && s.State != PetBehaviorState.OrbitDance && s.State != PetBehaviorState.Dizzy && s.State != PetBehaviorState.Dragged)
+            {
+                DrawDotEye(dc, cx + sinY * 22.0, eyeY - 10.5, s.LookX, s.LookY, eyeBrush);
             }
 
-            dc.Pop(); // Scale
-            if (alpha < 0.99) dc.Pop();
+            // 2. Draw mouth (slightly recessed under the protruding snout)
+            if (mouthAlpha > 0.05)
+            {
+                if (mouthAlpha < 0.99) dc.PushOpacity(mouthAlpha);
+                dc.PushTransform(new ScaleTransform(mouthScaleX, 1.0, mouthX, mouthY));
+
+                if (s.State == PetBehaviorState.Dizzy ||
+                    ((s.State == PetBehaviorState.Spin || s.State == PetBehaviorState.OrbitDance || s.State == PetBehaviorState.RecallDash) &&
+                     (s.SpinCombo >= 2 || Math.Abs(s.SpinVelocity) > 13.0 || s.State == PetBehaviorState.RecallDash)))
+                {
+                    DrawWavyMouth(dc, mouthX, mouthY, MakePen(a.EyeColor, 1.65));
+                }
+                else if (s.State == PetBehaviorState.Dragged || (s.State != PetBehaviorState.Sleep && s.State != PetBehaviorState.Greet && a.BaseMood == DefaultMood.Teary))
+                {
+                    var frown = new StreamGeometry();
+                    using (var ctx = frown.Open())
+                    {
+                        ctx.BeginFigure(new Point(mouthX - 4.6, mouthY + 2.8), false, false);
+                        ctx.QuadraticBezierTo(new Point(mouthX, mouthY - 1.5), new Point(mouthX + 4.6, mouthY + 2.8), true, true);
+                    }
+                    frown.Freeze();
+                    dc.DrawGeometry(null, MakePen(a.EyeColor, 1.85), frown);
+                }
+                else if (s.State == PetBehaviorState.Sleep)
+                {
+                    // Peaceful tiny sleeping mouth
+                }
+                else if (s.State == PetBehaviorState.Greet)
+                {
+                    DrawMiniSmile(dc, mouthX, mouthY - 0.5, MakePen(a.EyeColor, 1.8));
+                }
+                else if (a.BaseMood != DefaultMood.Deadpan || s.State == PetBehaviorState.Spin || s.State == PetBehaviorState.OrbitDance)
+                {
+                    DrawCuteOmegaSmile(dc, mouthX, mouthY, MakePen(a.EyeColor, 1.9));
+                }
+
+                dc.Pop();
+                if (mouthAlpha < 0.99) dc.Pop();
+            }
+
+            // 3. Draw 3D protruding puppy nose RIGHT ON THE TIP of the snout!
+            // In front view: cute compact puppy nose. In 3/4 & side profile: sits proudly at the protruding snout tip!
+            if (noseAlpha > 0.05 && s.State != PetBehaviorState.Dizzy)
+            {
+                bool isTurboChevron = (s.State == PetBehaviorState.Spin || s.State == PetBehaviorState.OrbitDance || s.State == PetBehaviorState.RecallDash) &&
+                                      (s.SpinCombo >= 2 || Math.Abs(s.SpinVelocity) > 13.0 || s.State == PetBehaviorState.RecallDash);
+                if (!isTurboChevron)
+                {
+                    if (noseAlpha < 0.99) dc.PushOpacity(noseAlpha);
+                    double sideRatio = Math.Abs(sinY);
+                    if (sideRatio > 0.55)
+                    {
+                        // Side-profile 3D nose button sitting right on the protruding white snout tip (Image 2 top-right!)
+                        double dir = Math.Sign(sinY);
+                        dc.DrawEllipse(eyeBrush, null, new Point(noseX - dir * 1.2, noseY + 0.2), 2.1, 1.9);
+                        dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(120, 255, 255, 255)), null, new Point(noseX - dir * 1.7, noseY - 0.5), 0.7, 0.6);
+                    }
+                    else
+                    {
+                        DrawPuppyNose(dc, noseX, noseY, eyeBrush, a.SheetShadow);
+                    }
+                    if (noseAlpha < 0.99) dc.Pop();
+                }
+            }
         }
 
         private void DrawDotEye(DrawingContext dc, double x, double y, double lookX, double lookY, Brush brush)
