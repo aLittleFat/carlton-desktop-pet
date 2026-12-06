@@ -205,151 +205,145 @@ namespace CarltonDesktopPet
             double sinY = Math.Sin(s.Yaw);   // +1 = facing right, -1 = facing left
             double spinFactor = Math.Min(1.0, absSpin / 16.0);
             double breath = Math.Sin(s.Time * (s.State == PetBehaviorState.Sleep ? 2.1 : 3.4));
-            double clothFlutter = Math.Sin(s.Time * (5.0 + spinFactor * 14.0));
-            double dragLag = Math.Max(-14.0, Math.Min(14.0, -s.VelocityX * 0.028));
+            double clothFlutter = Math.Sin(s.Time * (4.8 + spinFactor * 12.0));
+            double dragLag = Math.Max(-13.0, Math.Min(13.0, -s.VelocityX * 0.026));
 
             Pen outline = MakePen(a.OutlineColor, 2.35);
-            Pen thinOutline = MakePen(a.OutlineColor, 1.75);
-            Pen stitchPen = MakePen(a.StitchColor, 1.45);
+            Pen thinOutline = MakePen(a.OutlineColor, 1.85);
+            Pen stitchPen = MakePen(Color.FromArgb(145, a.StitchColor.R, a.StitchColor.G, a.StitchColor.B), 1.35);
 
-            double topHeadY = groundY - 74.0 - breath * 1.1;
+            // Plump round dome crown coordinates (matches close-up game screenshot!)
+            double crownY = groundY - 82.0 - breath * 1.1;
             double hemY = groundY - 14.0;
             if (s.State == PetBehaviorState.Sleep)
             {
-                topHeadY += 5.0;
+                crownY += 6.0;
                 hemY = groundY - 6.0;
             }
 
-            // --- A. Dark charcoal underbody & stubby pointed legs peeking beneath sheet ---
+            // --- A. Dark charcoal underbody & chubby rounded stubby feet peeking beneath sheet ---
             DrawUnderbodyAndLegs(dc, cx, groundY, hemY, c, sinY, s, a, spinFactor, dragLag);
 
-            // --- B. Project the 2 upright pointy ears in 3D around vertical Y-axis ---
-            double earSpan = 19.5 * Math.Abs(c) + 6.0 * Math.Abs(sinY);
+            // --- B. Two soft curved leaf/puppy ears sitting cleanly BEHIND the plump round dome ---
+            // Drawing both ears behind the round dome silhouette lets the smooth semicircular head
+            // arch read clearly and gives Carlton that unmistakable plump, chubby cuteness!
+            double earSpan = 20.5 * Math.Abs(c) + 5.5 * Math.Abs(sinY);
             double leftEarX = cx - earSpan;
             double rightEarX = cx + earSpan;
-            bool leftEarBehind = sinY > 0.15;
+            bool leftEarBehind = sinY > 0.12;
+            bool sleepy = (s.State == PetBehaviorState.Sleep);
+            int seamDir = a.MirrorSeam ? -1 : 1;
 
-            if (Math.Abs(sinY) > 0.25)
+            if (leftEarBehind)
             {
-                if (leftEarBehind)
-                    DrawPointyEar(dc, leftEarX + 3.0, topHeadY + 1.0, -1, false, a, outline, stitchPen, s.State == PetBehaviorState.Sleep);
-                else
-                    DrawPointyEar(dc, rightEarX - 3.0, topHeadY + 1.0, 1, false, a, outline, stitchPen, s.State == PetBehaviorState.Sleep);
+                DrawCurvedEar(dc, leftEarX, crownY + 12.0, -1, c > -0.15 && seamDir > 0, a, outline, stitchPen, sleepy, true);
+                DrawCurvedEar(dc, rightEarX, crownY + 12.0, 1, c > -0.15 && seamDir < 0, a, outline, stitchPen, sleepy, false);
+            }
+            else
+            {
+                DrawCurvedEar(dc, rightEarX, crownY + 12.0, 1, c > -0.15 && seamDir < 0, a, outline, stitchPen, sleepy, true);
+                DrawCurvedEar(dc, leftEarX, crownY + 12.0, -1, c > -0.15 && seamDir > 0, a, outline, stitchPen, sleepy, false);
             }
 
-            // --- C. Main flowing ghost-sheet cloak + integrated front ear(s) ---
-            double halfSkirt = (44.0 + spinFactor * 11.5 + (s.State == PetBehaviorState.Sleep ? 4.0 : 0.0));
-            double shoulderW = 34.0 + spinFactor * 2.5;
-            double snoutBulge = (Math.Abs(sinY) > 0.35 && c > -0.35) ? (Math.Sign(sinY) * Math.Pow(Math.Abs(sinY), 1.3) * 9.5) : 0.0;
+            // --- C. Unified plump round-dome bell-shaped ghost sheet (smooth curves, zero sharp corners!) ---
+            double halfSkirt = 44.0 + spinFactor * 10.5 + (s.State == PetBehaviorState.Sleep ? 4.5 : 0.0);
+            double headR = 32.5 + spinFactor * 1.5;
+            double snoutBulge = (Math.Abs(sinY) > 0.42 && c > -0.30)
+                ? (Math.Sign(sinY) * Math.Pow((Math.Abs(sinY) - 0.35) / 0.65, 1.15) * 8.0)
+                : 0.0;
 
-            // Compute wavy hem anchor points
-            double waveAmp = 3.5 + spinFactor * 4.2 + (s.State == PetBehaviorState.Dragged ? 3.5 : 0.0);
-            double w1 = Math.Sin(s.Time * (4.5 + spinFactor * 12.0)) * waveAmp;
-            double w2 = Math.Sin(s.Time * (4.5 + spinFactor * 12.0) + 2.1) * waveAmp;
-            double w3 = Math.Sin(s.Time * (4.5 + spinFactor * 12.0) + 4.2) * waveAmp;
+            double waveAmp = 2.4 + spinFactor * 3.4 + (s.State == PetBehaviorState.Dragged ? 2.8 : 0.0);
+            double w1 = Math.Sin(s.Time * (4.2 + spinFactor * 11.0)) * waveAmp;
+            double w2 = Math.Sin(s.Time * (4.2 + spinFactor * 11.0) + 2.1) * waveAmp;
+            double w3 = Math.Sin(s.Time * (4.2 + spinFactor * 11.0) + 4.2) * waveAmp;
 
-            Point hemL = new Point(cx - halfSkirt + dragLag, hemY + w1 * 0.7);
-            Point hemML = new Point(cx - halfSkirt * 0.42 + dragLag * 0.6, hemY + 6.5 + w2 * 0.5);
-            Point hemMid = new Point(cx + dragLag * 0.4, hemY + 2.5 - w1 * 0.4);
-            Point hemMR = new Point(cx + halfSkirt * 0.44 + dragLag * 0.6, hemY + 7.0 + w3 * 0.5);
-            Point hemR = new Point(cx + halfSkirt + dragLag, hemY + w2 * 0.7);
-
-            // Subtle slate-cyan tint during Morpheus recall flash
+            // Soft spherical volumetric highlight on the plump forehead
             Color hiCol = s.RecallGlow > 0.05 ? BlendColor(a.SheetHighlight, a.TrailCyan, s.RecallGlow * 0.45) : a.SheetHighlight;
             Color midCol = s.RecallGlow > 0.05 ? BlendColor(a.SheetMid, a.TrailCyan, s.RecallGlow * 0.35) : a.SheetMid;
             Color shCol = a.SheetShadow;
 
-            var sheetGrad = new LinearGradientBrush();
-            sheetGrad.StartPoint = new Point(0.25, 0.05);
-            sheetGrad.EndPoint = new Point(0.85, 0.98);
+            var sheetGrad = new RadialGradientBrush();
+            sheetGrad.GradientOrigin = new Point(0.42, 0.26);
+            sheetGrad.Center = new Point(0.46, 0.36);
+            sheetGrad.RadiusX = 0.72;
+            sheetGrad.RadiusY = 0.76;
             sheetGrad.GradientStops.Add(new GradientStop(hiCol, 0.0));
-            sheetGrad.GradientStops.Add(new GradientStop(midCol, 0.55));
+            sheetGrad.GradientStops.Add(new GradientStop(midCol, 0.62));
             sheetGrad.GradientStops.Add(new GradientStop(shCol, 1.0));
 
-            // Draw front/both upright ears connected seamlessly into the sheet silhouette
-            bool drawBothEarsFront = Math.Abs(sinY) <= 0.25;
+            double domeBaseY = crownY + 26.0;
+            double leftSnout = snoutBulge < 0 ? snoutBulge : 0.0;
+            double rightSnout = snoutBulge > 0 ? snoutBulge : 0.0;
+
+            Point leftCheek = new Point(cx - headR + leftSnout * 0.5, domeBaseY);
+            Point rightCheek = new Point(cx + headR + rightSnout * 0.5, domeBaseY);
+            Point leftCorner = new Point(cx - halfSkirt + dragLag, hemY - 6.0 + w1 * 0.45);
+            Point rightCorner = new Point(cx + halfSkirt + dragLag, hemY - 6.0 + w2 * 0.45);
+            Point botLeft = new Point(cx - halfSkirt * 0.64 + dragLag * 0.75, hemY + 4.5 + w2 * 0.35);
+            Point botMid = new Point(cx + dragLag * 0.45, hemY + 5.8 - w1 * 0.30);
+            Point botRight = new Point(cx + halfSkirt * 0.64 + dragLag * 0.75, hemY + 4.5 + w3 * 0.35);
+
             var sheetGeo = new StreamGeometry();
             using (var ctx = sheetGeo.Open())
             {
-                // Start at left crown between ear and cheek
-                Point topL = new Point(cx - shoulderW * 0.78, topHeadY + 5.0);
-                Point topR = new Point(cx + shoulderW * 0.78, topHeadY + 5.0);
+                // Start at top center of the big plump round dome
+                ctx.BeginFigure(new Point(cx, crownY), true, true);
 
-                ctx.BeginFigure(hemL, true, true);
-
-                // Left side of cloak rising to head (with optional left profile snout bump)
-                double leftSnout = snoutBulge < 0 ? snoutBulge : 0.0;
+                // Right upper dome arc (juicy smooth semicircle!)
                 ctx.BezierTo(
-                    new Point(cx - halfSkirt * 0.85 + dragLag * 0.5, hemY - 22.0),
-                    new Point(cx - shoulderW - 2.0 + leftSnout, topHeadY + 34.0),
-                    new Point(cx - shoulderW * 0.86 + leftSnout * 0.6, topHeadY + 14.0), true, true);
-                ctx.QuadraticBezierTo(new Point(cx - shoulderW * 0.84, topHeadY + 7.0), topL, true, true);
+                    new Point(cx + headR * 0.66, crownY),
+                    new Point(cx + headR + rightSnout * 0.4, crownY + 10.0),
+                    rightCheek, true, true);
 
-                // Top head & ears contour (compact triangular puppy ears matching Image 1 & 2)
-                if (drawBothEarsFront)
-                {
-                    // Left upright pointy ear
-                    ctx.LineTo(new Point(leftEarX - 3.5, topHeadY - 17.5), true, true);
-                    ctx.QuadraticBezierTo(new Point(leftEarX - 1.0, topHeadY - 21.0), new Point(leftEarX + 3.0, topHeadY - 16.5), true, true);
-                    ctx.LineTo(new Point(cx - 5.5, topHeadY + 1.0), true, true);
-                    // Gentle crown curve between ears
-                    ctx.QuadraticBezierTo(new Point(cx, topHeadY + 2.5), new Point(cx + 5.5, topHeadY + 1.0), true, true);
-                    // Right upright pointy ear
-                    ctx.LineTo(new Point(rightEarX - 3.0, topHeadY - 16.5), true, true);
-                    ctx.QuadraticBezierTo(new Point(rightEarX + 1.0, topHeadY - 21.0), new Point(rightEarX + 3.5, topHeadY - 17.5), true, true);
-                    ctx.LineTo(topR, true, true);
-                }
-                else
-                {
-                    double nearX = leftEarBehind ? rightEarX : leftEarX;
-                    int nearSide = leftEarBehind ? 1 : -1;
-                    if (nearSide < 0)
-                    {
-                        ctx.LineTo(new Point(nearX - 3.5, topHeadY - 17.0), true, true);
-                        ctx.QuadraticBezierTo(new Point(nearX - 0.5, topHeadY - 20.5), new Point(nearX + 3.5, topHeadY - 16.0), true, true);
-                        ctx.LineTo(new Point(cx + 4.0, topHeadY + 1.0), true, true);
-                        ctx.QuadraticBezierTo(new Point(cx + 16.0, topHeadY + 1.0), topR, true, true);
-                    }
-                    else
-                    {
-                        ctx.QuadraticBezierTo(new Point(cx - 16.0, topHeadY + 1.0), new Point(cx - 4.0, topHeadY + 1.0), true, true);
-                        ctx.LineTo(new Point(nearX - 3.5, topHeadY - 16.0), true, true);
-                        ctx.QuadraticBezierTo(new Point(nearX + 0.5, topHeadY - 20.5), new Point(nearX + 3.5, topHeadY - 17.0), true, true);
-                        ctx.LineTo(topR, true, true);
-                    }
-                }
-
-                // Right side of cloak flowing down to hem (with optional right profile snout bump)
-                double rightSnout = snoutBulge > 0 ? snoutBulge : 0.0;
-                ctx.QuadraticBezierTo(new Point(cx + shoulderW * 0.84, topHeadY + 7.0),
-                    new Point(cx + shoulderW * 0.86 + rightSnout * 0.6, topHeadY + 14.0), true, true);
+                // Right cloak slope flowing softly down to a rounded pillowy corner
                 ctx.BezierTo(
-                    new Point(cx + shoulderW + 2.0 + rightSnout, topHeadY + 34.0),
-                    new Point(cx + halfSkirt * 0.85 + dragLag * 0.5, hemY - 22.0),
-                    hemR, true, true);
+                    new Point(cx + headR + 4.5 + rightSnout, domeBaseY + 15.0),
+                    new Point(cx + halfSkirt + 3.5 + dragLag * 0.7, hemY - 22.0),
+                    rightCorner, true, true);
 
-                // Billowing wavy ghost-sheet bottom hem
-                ctx.QuadraticBezierTo(new Point((hemR.X + hemMR.X) * 0.5, hemY + 9.0 + w3 * 0.4), hemMR, true, true);
-                ctx.QuadraticBezierTo(new Point((hemMR.X + hemMid.X) * 0.5, hemY + 0.5 - w2 * 0.4), hemMid, true, true);
-                ctx.QuadraticBezierTo(new Point((hemMid.X + hemML.X) * 0.5, hemY + 9.5 + w1 * 0.4), hemML, true, true);
-                ctx.QuadraticBezierTo(new Point((hemML.X + hemL.X) * 0.5, hemY + 5.5 - w3 * 0.4), hemL, true, true);
+                // Rounded soft right bottom turn (NO sharp spike!)
+                ctx.QuadraticBezierTo(
+                    new Point(cx + halfSkirt + 1.0 + dragLag * 0.9, hemY + 3.5 + w3 * 0.3),
+                    botRight, true, true);
+
+                // Gentle pillowy rounded bottom scallops curving warmly underneath
+                ctx.QuadraticBezierTo(
+                    new Point(cx + halfSkirt * 0.32 + dragLag * 0.6, hemY + 8.5 + w2 * 0.35),
+                    botMid, true, true);
+                ctx.QuadraticBezierTo(
+                    new Point(cx - halfSkirt * 0.32 + dragLag * 0.6, hemY + 8.5 + w1 * 0.35),
+                    botLeft, true, true);
+
+                // Rounded soft left bottom turn (NO sharp spike!)
+                ctx.QuadraticBezierTo(
+                    new Point(cx - halfSkirt - 1.0 + dragLag * 0.9, hemY + 3.5 + w1 * 0.3),
+                    leftCorner, true, true);
+
+                // Left cloak slope rising softly back into the plump round cheek
+                ctx.BezierTo(
+                    new Point(cx - halfSkirt - 3.5 + dragLag * 0.7, hemY - 22.0),
+                    new Point(cx - headR - 4.5 + leftSnout, domeBaseY + 15.0),
+                    leftCheek, true, true);
+
+                // Left upper dome arc closing smoothly at crown center
+                ctx.BezierTo(
+                    new Point(cx - headR + leftSnout * 0.4, crownY + 10.0),
+                    new Point(cx - headR * 0.66, crownY),
+                    new Point(cx, crownY), true, true);
             }
             sheetGeo.Freeze();
             dc.DrawGeometry(sheetGrad, outline, sheetGeo);
 
-            // --- D. Soft painted celadon-gray vertical cloth fold shadows (hand-painted game feel) ---
-            DrawClothFoldShadows(dc, cx, topHeadY, hemY, halfSkirt, dragLag, c, sinY, a, clothFlutter);
+            // --- D. Delicate soft cloth fold shading & gentle diagonal cloak drape (matches close-up!) ---
+            DrawSoftClothDrapes(dc, cx, crownY, hemY, halfSkirt, dragLag, c, sinY, a, clothFlutter, seamDir);
 
-            // --- E. Signature hand-stitched seams (ear-base stitch + diagonal skirt seam) ---
-            DrawSheetSeams(dc, cx, topHeadY, hemY, halfSkirt, leftEarX, rightEarX, c, sinY, dragLag, a, stitchPen, thinOutline);
-
-            // --- F. Expressive face (front / 3/4 / side-profile snout; smooth blank back when c < -0.15) ---
+            // --- E. Expressive round face (high & centered in the plump dome!) ---
             if (c > -0.12)
             {
-                double faceShiftX = sinY * 25.0;
-                double faceScaleX = 0.35 + 0.65 * Math.Max(0.0, c);
+                double faceShiftX = sinY * 22.0;
+                double faceScaleX = 0.38 + 0.62 * Math.Max(0.0, c);
                 double faceAlpha = c >= 0.08 ? 1.0 : Math.Max(0.0, (c + 0.12) / 0.20);
-                DrawFace(dc, cx + faceShiftX, topHeadY + 23.0, faceScaleX, faceAlpha, sinY, c, s, a, thinOutline);
+                DrawFace(dc, cx + faceShiftX, crownY + 25.5, faceScaleX, faceAlpha, sinY, c, s, a, thinOutline);
             }
         }
 
@@ -408,101 +402,102 @@ namespace CarltonDesktopPet
             var g = new StreamGeometry();
             using (var ctx = g.Open())
             {
-                // Stubby triangular pointed dark paw (matching Image 1 & Image 2!)
-                ctx.BeginFigure(new Point(x - 7.5, topY - 2.0), true, true);
-                ctx.LineTo(new Point(x + side * 2.0, topY + 13.0), true, true);
-                ctx.LineTo(new Point(x + 7.5, topY - 2.0), true, true);
+                // Soft plump rounded dark paw (matches close-up screenshot!)
+                ctx.BeginFigure(new Point(x - 8.5, topY - 1.0), true, true);
+                ctx.QuadraticBezierTo(new Point(x - 6.0, topY + 10.5), new Point(x + side * 1.5, topY + 12.2), true, true);
+                ctx.QuadraticBezierTo(new Point(x + 7.5, topY + 10.5), new Point(x + 8.5, topY - 1.0), true, true);
             }
             g.Freeze();
             dc.DrawGeometry(fill, outline, g);
-            dc.DrawEllipse(highlight, null, new Point(x - 1.5, topY + 3.0), 2.5, 3.0);
+            dc.DrawEllipse(highlight, null, new Point(x - 1.5, topY + 3.5), 2.8, 3.0);
             dc.Pop();
         }
 
-        private void DrawPointyEar(DrawingContext dc, double earX, double baseY, int side, bool hasStitch, PetAppearance a, Pen outline, Pen stitchPen, bool sleepy)
+        private void DrawCurvedEar(DrawingContext dc, double earX, double baseY, int side, bool hasStitch, PetAppearance a, Pen outline, Pen stitchPen, bool sleepy, bool isBack)
         {
-            double earH = sleepy ? 17.0 : 19.5;
-            var earGrad = new LinearGradientBrush(a.SheetMid, a.SheetShadow, 90.0);
+            double earH = sleepy ? 22.0 : 28.0;
+            double tiltOut = side * (sleepy ? 5.5 : 3.2);
+            var earGrad = new LinearGradientBrush(isBack ? a.SheetMid : a.SheetHighlight, a.SheetShadow, 95.0);
+
+            // Soft convex leaf-shaped puppy/cat ear with gently rounded tip (matches close-up!)
             var g = new StreamGeometry();
             using (var ctx = g.Open())
             {
-                ctx.BeginFigure(new Point(earX - 11.0, baseY + 4.0), true, true);
-                ctx.LineTo(new Point(earX + side * 2.0, baseY - earH), true, true);
-                ctx.LineTo(new Point(earX + 11.0, baseY + 4.0), true, true);
+                Point baseOuter = new Point(earX + side * 10.5, baseY + 11.0);
+                Point baseInner = new Point(earX - side * 9.5, baseY + 5.0);
+                Point tip = new Point(earX + tiltOut, baseY - earH);
+
+                ctx.BeginFigure(baseInner, true, true);
+                ctx.QuadraticBezierTo(new Point(earX - side * 7.5, baseY - earH * 0.56), new Point(tip.X - side * 2.2, tip.Y + 1.5), true, true);
+                ctx.QuadraticBezierTo(new Point(tip.X, tip.Y - 1.2), new Point(tip.X + side * 2.4, tip.Y + 2.0), true, true);
+                ctx.QuadraticBezierTo(new Point(earX + side * 11.5, baseY - earH * 0.42), baseOuter, true, true);
+                ctx.LineTo(baseInner, true, true);
             }
             g.Freeze();
             dc.DrawGeometry(earGrad, outline, g);
+
+            // Delicate faint stitch across ear base (just like the left ear in the close-up!)
+            if (hasStitch)
+            {
+                Point s1 = new Point(earX - 6.0, baseY - 10.5);
+                Point s2 = new Point(earX + 6.5, baseY - 6.5);
+                dc.DrawLine(stitchPen, s1, s2);
+                DrawStitchTicksAlongLine(dc, s1, s2, 2, 2.0, stitchPen);
+            }
         }
 
-        private void DrawClothFoldShadows(DrawingContext dc, double cx, double topHeadY, double hemY, double halfSkirt, double dragLag, double c, double sinY, PetAppearance a, double flutter)
+        private void DrawSoftClothDrapes(DrawingContext dc, double cx, double crownY, double hemY, double halfSkirt, double dragLag, double c, double sinY, PetAppearance a, double flutter, int seamDir)
         {
-            var foldBrush = new SolidColorBrush(Color.FromArgb(105, a.SheetShadow.R, a.SheetShadow.G, a.SheetShadow.B));
-            var creasePen = MakePen(Color.FromArgb(115, a.StitchColor.R, a.StitchColor.G, a.StitchColor.B), 1.35);
-
-            // Soft shaded drape flutes near the bottom hem (just like Image 2 & game sprite!)
-            double[] offsets = new[] { -0.52, -0.05, 0.44 };
+            // 1. Soft vertical cloth drape shading flutes along the rounded lower skirt
+            var foldBrush = new SolidColorBrush(Color.FromArgb(88, a.SheetShadow.R, a.SheetShadow.G, a.SheetShadow.B));
+            double[] offsets = new[] { -0.50, 0.02, 0.46 };
             for (int i = 0; i < offsets.Length; i++)
             {
                 double ox = cx + offsets[i] * halfSkirt + dragLag * 0.55 + sinY * 4.0;
-                double foldTopY = topHeadY + 42.0 + (i == 1 ? 8.0 : 0.0);
+                double foldTopY = crownY + 46.0 + (i == 1 ? 6.0 : 0.0);
                 var wedge = new StreamGeometry();
                 using (var ctx = wedge.Open())
                 {
                     ctx.BeginFigure(new Point(ox, foldTopY), true, true);
-                    ctx.QuadraticBezierTo(new Point(ox - 5.0 + flutter * 0.8, (foldTopY + hemY) * 0.52), new Point(ox - 7.5 + dragLag * 0.2, hemY + 2.0), true, true);
-                    ctx.LineTo(new Point(ox + 6.5 + dragLag * 0.2, hemY + 2.0), true, true);
-                    ctx.QuadraticBezierTo(new Point(ox + 2.5, (foldTopY + hemY) * 0.52), new Point(ox, foldTopY), true, true);
+                    ctx.QuadraticBezierTo(new Point(ox - 5.5 + flutter * 0.6, (foldTopY + hemY) * 0.55), new Point(ox - 8.0 + dragLag * 0.2, hemY + 3.0), true, true);
+                    ctx.QuadraticBezierTo(new Point(ox, hemY + 5.5), new Point(ox + 7.5 + dragLag * 0.2, hemY + 3.0), true, true);
+                    ctx.QuadraticBezierTo(new Point(ox + 3.0, (foldTopY + hemY) * 0.55), new Point(ox, foldTopY), true, true);
                 }
                 wedge.Freeze();
                 dc.DrawGeometry(foldBrush, null, wedge);
             }
 
-            // Crisp delicate cloth crease accent lines on lower skirt
-            dc.DrawLine(creasePen, new Point(cx - halfSkirt * 0.34 + dragLag * 0.5, hemY - 12.0), new Point(cx - halfSkirt * 0.40 + dragLag * 0.6, hemY + 3.0));
-            dc.DrawLine(creasePen, new Point(cx + halfSkirt * 0.36 + dragLag * 0.5, hemY - 11.0), new Point(cx + halfSkirt * 0.42 + dragLag * 0.6, hemY + 3.0));
-        }
-
-        private void DrawSheetSeams(DrawingContext dc, double cx, double topHeadY, double hemY, double halfSkirt, double leftEarX, double rightEarX, double c, double sinY, double dragLag, PetAppearance a, Pen stitchPen, Pen outline)
-        {
-            // Only show front-side signature seams when front/side is visible
-            if (c < -0.25) return;
-
-            double vis = c > 0.15 ? 1.0 : Math.Max(0.0, (c + 0.25) / 0.40);
-            if (vis < 0.05) return;
-            if (vis < 0.99) dc.PushOpacity(vis);
-
-            int dir = a.MirrorSeam ? -1 : 1;
-
-            // 1. Ear-base stitch seam (+++ across ear base, matching Image 1!)
-            double earStitchX = dir > 0 ? leftEarX : rightEarX;
-            Point es1 = new Point(earStitchX - 8.5, topHeadY - 3.5);
-            Point es2 = new Point(earStitchX + 8.5, topHeadY + 1.0);
-            dc.DrawLine(stitchPen, es1, es2);
-            DrawStitchTicksAlongLine(dc, es1, es2, 3, 2.6, stitchPen);
-
-            // 2. Iconic diagonal stitched seam slanting across the lower ghost sheet (keeps face/tears clear!)
-            double sx1 = cx + dir * (34.0 - sinY * dir * 8.0);
-            double sy1 = topHeadY + 29.0;
-            double sx2 = cx - dir * (16.0 - dragLag * 0.5);
-            double sy2 = hemY + 3.0;
-
-            Point p1 = new Point(sx1, sy1);
-            Point p2 = new Point(sx2, sy2);
-            dc.DrawLine(stitchPen, p1, p2);
-            DrawStitchTicksAlongLine(dc, p1, p2, 6, 3.3, stitchPen);
-
-            // Tiny overlapping fabric hem notch where the diagonal seam meets the bottom edge!
-            var slit = new StreamGeometry();
-            using (var ctx = slit.Open())
+            // 2. Delicate soft diagonal cloak wrap fold (just like the subtle wrap shadow in the close-up!)
+            if (c > -0.22)
             {
-                ctx.BeginFigure(new Point(sx2 - dir * 2.0, sy2 + 1.5), true, true);
-                ctx.LineTo(new Point(sx2 + dir * 7.0, sy2 - 5.0), true, true);
-                ctx.LineTo(new Point(sx2 + dir * 3.5, sy2 + 3.0), true, true);
-            }
-            slit.Freeze();
-            dc.DrawGeometry(new SolidColorBrush(a.UnderbodyColor), null, slit);
+                double vis = c > 0.15 ? 1.0 : Math.Max(0.0, (c + 0.22) / 0.37);
+                if (vis > 0.05)
+                {
+                    double sx1 = cx + seamDir * (29.0 - sinY * seamDir * 7.0);
+                    double sy1 = crownY + 36.0;
+                    double sx2 = cx - seamDir * (26.0 - dragLag * 0.6);
+                    double sy2 = hemY + 1.5;
 
-            if (vis < 0.99) dc.Pop();
+                    // Soft feathery underside shadow along the diagonal cloth overlap
+                    var wrapShadow = new StreamGeometry();
+                    using (var ctx = wrapShadow.Open())
+                    {
+                        ctx.BeginFigure(new Point(sx1, sy1), true, true);
+                        ctx.QuadraticBezierTo(new Point((sx1 + sx2) * 0.5, (sy1 + sy2) * 0.5 + 2.0), new Point(sx2, sy2), true, true);
+                        ctx.LineTo(new Point(sx2 + seamDir * 9.0, sy2 + 3.0), true, true);
+                        ctx.QuadraticBezierTo(new Point((sx1 + sx2) * 0.5 + seamDir * 6.0, (sy1 + sy2) * 0.5 + 7.0), new Point(sx1, sy1), true, true);
+                    }
+                    wrapShadow.Freeze();
+                    dc.DrawGeometry(new SolidColorBrush(Color.FromArgb((byte)(95 * vis), a.SheetShadow.R, a.SheetShadow.G, a.SheetShadow.B)), null, wrapShadow);
+
+                    // Subtle fine fold line + tiny gentle stitch marks (clean & delicate, never heavy!)
+                    Pen softFoldPen = MakePen(Color.FromArgb((byte)(135 * vis), a.StitchColor.R, a.StitchColor.G, a.StitchColor.B), 1.35);
+                    Point p1 = new Point(sx1, sy1);
+                    Point p2 = new Point(sx2, sy2);
+                    dc.DrawLine(softFoldPen, p1, p2);
+                    DrawStitchTicksAlongLine(dc, p1, p2, 4, 2.0, MakePen(Color.FromArgb((byte)(100 * vis), a.StitchColor.R, a.StitchColor.G, a.StitchColor.B), 1.1));
+                }
+            }
         }
 
         private static void DrawStitchTicksAlongLine(DrawingContext dc, Point a, Point b, int count, double tickHalfLen, Pen pen)
@@ -575,10 +570,11 @@ namespace CarltonDesktopPet
                 }
                 else
                 {
-                    // Calm adorable • ◡ • battle orbit face!
+                    // Calm adorable • ω • battle orbit face!
                     DrawDotEye(dc, fx - eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
                     DrawDotEye(dc, fx + eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
-                    DrawMiniSmile(dc, fx, fy + 4.5, MakePen(a.EyeColor, 1.75));
+                    dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(195, a.EyeColor.R, a.EyeColor.G, a.EyeColor.B)), null, new Point(fx, fy + 2.2), 2.3, 1.5);
+                    DrawCuteOmegaSmile(dc, fx, fy + 5.6, MakePen(a.EyeColor, 1.75));
                 }
             }
             else if (s.State == PetBehaviorState.Greet)
@@ -611,18 +607,18 @@ namespace CarltonDesktopPet
                 }
                 else
                 {
-                    // Classic Image 1 & in-game battle face: crisp 0 . 0 / • . •!
+                    // Classic close-up face: crisp vertical oval eyes + soft tiny nose + plump wide ω puppy smile!
                     DrawDotEye(dc, fx - eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
                     DrawDotEye(dc, fx + eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
                     if (a.IsWolfVariant)
                     {
                         DrawDotEye(dc, fx, eyeY - 10.5, s.LookX, s.LookY, eyeBrush);
                     }
-                    // Tiny adorable dot nose/snout (or mini smile)
-                    dc.DrawEllipse(eyeBrush, null, new Point(fx, fy + 3.8), 2.1, 1.6);
-                    if (c > 0.65)
+                    // Tiny soft nose + adorable wide ω smile (just like the close-up screenshot!)
+                    dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(195, a.EyeColor.R, a.EyeColor.G, a.EyeColor.B)), null, new Point(fx, fy + 2.2), 2.3, 1.5);
+                    if (c > 0.35)
                     {
-                        DrawMiniSmile(dc, fx, fy + 5.8, MakePen(a.EyeColor, 1.5));
+                        DrawCuteOmegaSmile(dc, fx, fy + 5.6, MakePen(a.EyeColor, 1.75));
                     }
                 }
             }
@@ -736,6 +732,20 @@ namespace CarltonDesktopPet
             {
                 ctx.BeginFigure(new Point(x - 3.8, y), false, false);
                 ctx.QuadraticBezierTo(new Point(x, y + 3.2), new Point(x + 3.8, y), true, true);
+            }
+            g.Freeze();
+            dc.DrawGeometry(null, pen, g);
+        }
+
+        private void DrawCuteOmegaSmile(DrawingContext dc, double x, double y, Pen pen)
+        {
+            // Plump wide ω puppy smile matching the close-up Carlton screenshot!
+            var g = new StreamGeometry();
+            using (var ctx = g.Open())
+            {
+                ctx.BeginFigure(new Point(x - 7.5, y), false, false);
+                ctx.QuadraticBezierTo(new Point(x - 3.8, y + 4.2), new Point(x, y + 0.3), true, true);
+                ctx.QuadraticBezierTo(new Point(x + 3.8, y + 4.2), new Point(x + 7.5, y), true, true);
             }
             g.Freeze();
             dc.DrawGeometry(null, pen, g);

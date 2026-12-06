@@ -75,15 +75,15 @@ namespace CarltonDesktopPet
             return new PetAppearance
             {
                 Name = name,
-                SheetHighlight = Color.FromRgb(250, 252, 252), // Crisp snow-white cloth
-                SheetMid = Color.FromRgb(231, 238, 240),       // Cool soft off-white
-                SheetShadow = Color.FromRgb(185, 200, 206),    // Pale celadon-gray fold shadow
-                OutlineColor = Color.FromRgb(64, 70, 78),      // Soft charcoal-slate ink outline
-                StitchColor = Color.FromRgb(112, 122, 130),    // Muted thread stitch color
-                UnderbodyColor = Color.FromRgb(44, 46, 58),    // Dark charcoal-navy feet & interior
-                UnderbodyHighlight = Color.FromRgb(74, 78, 96),
-                EyeColor = Color.FromRgb(56, 60, 68),
-                CheekColor = Color.FromArgb(125, 244, 152, 168),
+                SheetHighlight = Color.FromRgb(252, 252, 250), // Soft warm-milky snow white
+                SheetMid = Color.FromRgb(236, 238, 236),       // Soft plush cloth mid-tone
+                SheetShadow = Color.FromRgb(194, 200, 206),    // Gentle soft cool-gray shadow
+                OutlineColor = Color.FromRgb(56, 60, 68),      // Clean soft charcoal outline
+                StitchColor = Color.FromRgb(148, 154, 162),    // Delicate subtle fold/stitch tone
+                UnderbodyColor = Color.FromRgb(50, 52, 62),    // Soft dark charcoal paws & underside
+                UnderbodyHighlight = Color.FromRgb(82, 86, 100),
+                EyeColor = Color.FromRgb(52, 54, 62),
+                CheekColor = Color.FromArgb(120, 244, 152, 168),
                 TrailCyan = Color.FromRgb(132, 224, 246),      // Morpheus cyan-teal skill trail
                 SparkleGold = Color.FromRgb(255, 242, 158),    // Hollow 4-point yellow-white star
                 BaseMood = mood,
