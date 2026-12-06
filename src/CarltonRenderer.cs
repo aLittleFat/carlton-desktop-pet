@@ -214,8 +214,8 @@ namespace CarltonDesktopPet
             Pen softEdgePen = MakePen(
                 a.IsWolfVariant ? Color.FromRgb(22, 24, 32) : Color.FromArgb(165, 138, 146, 156),
                 1.35);
-            Pen domeAccentPen = MakePen(a.OutlineColor, 1.85);
-            Pen stitchPen = MakePen(Color.FromArgb(205, 132, 135, 148), 1.65);
+            Pen facePen = MakePen(a.OutlineColor, 1.85);
+            Pen stitchPen = MakePen(Color.FromArgb(195, 136, 140, 152), 1.55);
 
             double crownY = groundY - 78.0 - breath * 1.0;
             double hemY = groundY - 15.0;
@@ -350,37 +350,16 @@ namespace CarltonDesktopPet
             DrawOfficialClothShadingAndSeams(dc, cx, crownY, hemY, halfSkirt, leftEarX, rightEarX, earH, dragLag, c, sinY, a, clothFlutter, stitchPen, leftEarBehind, seamDir);
             dc.Pop();
 
-            // Crisp signature dark curve separating the dome head from the tucked back ear (exact detail from official sprite!)
-            var domeLine = new StreamGeometry();
-            using (var ctx = domeLine.Open())
-            {
-                if (!leftEarBehind)
-                {
-                    ctx.BeginFigure(new Point(leftEarX + 12.0, crownY + 1.2), false, false);
-                    ctx.BezierTo(
-                        new Point(cx + 4.0, crownY - 2.0),
-                        new Point(cx + headHalfW - 1.0, crownY + 3.0),
-                        new Point(cx + headHalfW + 1.8, crownY + 15.5), true, true);
-                }
-                else
-                {
-                    ctx.BeginFigure(new Point(cx - headHalfW - 1.8, crownY + 15.5), false, false);
-                    ctx.BezierTo(
-                        new Point(cx - headHalfW + 1.0, crownY + 3.0),
-                        new Point(cx - 4.0, crownY - 2.0),
-                        new Point(rightEarX - 12.0, crownY + 1.2), true, true);
-                }
-            }
-            domeLine.Freeze();
-            dc.DrawGeometry(null, domeAccentPen, domeLine);
+            // Soft, subtle uniform edge separates the round dome cleanly from the gently shaded back ear
+            // (no harsh black headband stripe across the top of the head!)
 
-            // --- E. Official cute minimalist face (pill eyes + soft nose-bridge shade + nose + ω smile) ---
+            // --- E. Official cute minimalist face (pill eyes + snug puppy nose + ω smile) ---
             if (c > -0.12)
             {
                 double faceShiftX = sinY * 21.0;
                 double faceScaleX = 0.38 + 0.62 * Math.Max(0.0, c);
                 double faceAlpha = c >= 0.08 ? 1.0 : Math.Max(0.0, (c + 0.12) / 0.20);
-                DrawFace(dc, cx + faceShiftX, crownY + 21.5, faceScaleX, faceAlpha, sinY, c, s, a, domeAccentPen);
+                DrawFace(dc, cx + faceShiftX, crownY + 21.5, faceScaleX, faceAlpha, sinY, c, s, a, facePen);
             }
         }
 
@@ -452,7 +431,8 @@ namespace CarltonDesktopPet
 
         private void DrawBackSpriteEar(DrawingContext dc, double earX, double baseY, int side, double earH, PetAppearance a, Pen softEdgePen)
         {
-            var earGrad = new LinearGradientBrush(a.SheetHighlight, a.SheetShadow, 80.0);
+            // Gently shaded back ear so the bright white dome naturally reads in front without a harsh black line
+            var earGrad = new LinearGradientBrush(a.SheetMid, a.SheetShadow, 90.0);
             var g = new StreamGeometry();
             using (var ctx = g.Open())
             {
@@ -612,8 +592,8 @@ namespace CarltonDesktopPet
                     // Calm adorable • ω • battle orbit face!
                     DrawDotEye(dc, fx - eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
                     DrawDotEye(dc, fx + eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
-                    dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(195, a.EyeColor.R, a.EyeColor.G, a.EyeColor.B)), null, new Point(fx, fy + 2.2), 2.3, 1.5);
-                    DrawCuteOmegaSmile(dc, fx, fy + 5.6, MakePen(a.EyeColor, 1.75));
+                    DrawPuppyNose(dc, fx, fy + 1.4, eyeBrush, a.SheetShadow);
+                    DrawCuteOmegaSmile(dc, fx, fy + 5.2, MakePen(a.EyeColor, 1.85));
                 }
             }
             else if (s.State == PetBehaviorState.Greet)
@@ -646,20 +626,17 @@ namespace CarltonDesktopPet
                 }
                 else
                 {
-                    // Classic official face: pure charcoal vertical pill eyes + soft nose-bridge shade + oval nose + ω smile!
+                    // Classic official face: pure charcoal vertical pill eyes + snug rounded puppy nose + crisp ω smile!
                     DrawDotEye(dc, fx - eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
                     DrawDotEye(dc, fx + eyeSep, eyeY, s.LookX, s.LookY, eyeBrush);
                     if (a.IsWolfVariant)
                     {
                         DrawDotEye(dc, fx, eyeY - 10.5, s.LookX, s.LookY, eyeBrush);
                     }
-                    // Subtle soft gray nose-bridge shadow between lower eyes (exact detail from official cutout!)
-                    dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(105, 148, 152, 162)), null, new Point(fx, fy + 1.2), 7.0, 2.0);
-                    // Tiny horizontal oval puppy nose + crisp wide ω smile
-                    dc.DrawEllipse(eyeBrush, null, new Point(fx, fy + 2.5), 2.8, 1.5);
+                    DrawPuppyNose(dc, fx, fy + 1.4, eyeBrush, a.SheetShadow);
                     if (c > 0.35)
                     {
-                        DrawCuteOmegaSmile(dc, fx, fy + 6.5, MakePen(a.EyeColor, 2.0));
+                        DrawCuteOmegaSmile(dc, fx, fy + 5.2, MakePen(a.EyeColor, 1.9));
                     }
                 }
             }
@@ -777,15 +754,40 @@ namespace CarltonDesktopPet
             dc.DrawGeometry(null, pen, g);
         }
 
+        private void DrawPuppyNose(DrawingContext dc, double x, double y, Brush noseBrush, Color shadeCol)
+        {
+            // Whisper-soft tiny curved cloth bump hint right above the nose (no muddy gray bar!)
+            var hint = new StreamGeometry();
+            using (var ctx = hint.Open())
+            {
+                ctx.BeginFigure(new Point(x - 4.2, y - 0.6), false, false);
+                ctx.QuadraticBezierTo(new Point(x, y - 2.3), new Point(x + 4.2, y - 0.6), true, true);
+            }
+            hint.Freeze();
+            dc.DrawGeometry(null, MakePen(Color.FromArgb(95, shadeCol.R, shadeCol.G, shadeCol.B), 1.15), hint);
+
+            // Compact, cute rounded-inverted-triangle puppy nose
+            var nose = new StreamGeometry();
+            using (var ctx = nose.Open())
+            {
+                ctx.BeginFigure(new Point(x - 2.3, y - 0.3), true, true);
+                ctx.QuadraticBezierTo(new Point(x, y - 0.8), new Point(x + 2.3, y - 0.3), true, true);
+                ctx.QuadraticBezierTo(new Point(x + 1.2, y + 1.8), new Point(x, y + 2.0), true, true);
+                ctx.QuadraticBezierTo(new Point(x - 1.2, y + 1.8), new Point(x - 2.3, y - 0.3), true, true);
+            }
+            nose.Freeze();
+            dc.DrawGeometry(noseBrush, null, nose);
+        }
+
         private void DrawCuteOmegaSmile(DrawingContext dc, double x, double y, Pen pen)
         {
-            // Plump wide ω puppy smile matching the close-up Carlton screenshot!
+            // Compact, crisp, happy ω puppy smile nestled right beneath the nose!
             var g = new StreamGeometry();
             using (var ctx = g.Open())
             {
-                ctx.BeginFigure(new Point(x - 7.5, y), false, false);
-                ctx.QuadraticBezierTo(new Point(x - 3.8, y + 4.2), new Point(x, y + 0.3), true, true);
-                ctx.QuadraticBezierTo(new Point(x + 3.8, y + 4.2), new Point(x + 7.5, y), true, true);
+                ctx.BeginFigure(new Point(x - 6.8, y - 0.2), false, false);
+                ctx.QuadraticBezierTo(new Point(x - 3.4, y + 3.4), new Point(x, y - 0.2), true, true);
+                ctx.QuadraticBezierTo(new Point(x + 3.4, y + 3.4), new Point(x + 6.8, y - 0.2), true, true);
             }
             g.Freeze();
             dc.DrawGeometry(null, pen, g);
